@@ -112,7 +112,7 @@ def admin():
 
 @app.get("/photos/<name>")
 def photos(name):
-    return send_from_directory(ROOT / "photos", name)
+    return send_from_directory(ROOT / name)
 
 if __name__ == "__main__":
     app.run()
