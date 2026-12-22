@@ -7,37 +7,34 @@ from flask import Flask, Response, abort, redirect, render_template_string, requ
 
 # ---- A MODIFIER ----
 NAME = "Aluminium Transformation"
-WHATSAPP = ""          # ex: "213550000000"
+WHATSAPP = "" # ex: "213550000000"
 PASSWORD = "changez-moi"
 # --------------------
 
 ROOT = Path(__file__).parent
 app = Flask(__name__)
 
-# id: (photos (la 1re = couverture), nom FR, nom AR, description FR, description AR, dimensions)
-# Remplacez "Sur demande" par les vraies dimensions.
 def pics(n, k): return [f"{n}{i}.jpg" for i in range(1, k + 1)]
 PRODUCTS = {
- "poteaux": (pics("poteaux",6), "Poteaux décoratifs", "أعمدة مزخرفة", "Fûts noirs avec bagues et ornements dorés.", "أعمدة سوداء بحلقات وزخارف ذهبية.", "Sur demande"),
- "tulipe": (pics("tulipe",2), "Candélabre 4 lanternes tulipe", "عمود بأربعة فوانيس توليب", "Quatre globes en forme de tulipe sur bras ornés.", "أربعة فوانيس على شكل توليب بأذرع مزخرفة.", "Sur demande"),
- "gouttes": (pics("gouttes",2), "Candélabre à bras multiples", "عمود متعدد الأذرع", "Bras à volutes pour plusieurs lanternes.", "أذرع مزخرفة لعدة فوانيس.", "Sur demande"),
- "applique": (pics("applique",2), "Applique murale", "فانوس حائطي", "Lanterne sur console murale ornée.", "فانوس على حامل حائطي مزخرف.", "Sur demande"),
- "bornes": (pics("bornes",3), "Bornes et chaînes", "أعمدة صغيرة وسلاسل", "Bornes noires à anneaux pour chaînes.", "أعمدة صغيرة سوداء بحلقات للسلاسل.", "Sur demande"),
- "socles": (pics("socles",2), "Socles et ornements", "قواعد وزخارف", "Pièces décoratives dorées et bases de poteaux.", "قطع زخرفية ذهبية وقواعد أعمدة.", "Sur demande"),
+"poteaux": (pics("poteaux",6), "Poteaux décoratifs", "أعمدة مزخرفة", "Fûts noirs avec bagues et ornements dorés.", "أعمدة سوداء بحلقات وزخارف ذهبية.", "Sur demande"),
+"tulipe": (pics("tulipe",2), "Candélabre 4 lanternes tulipe", "عمود بأربعة فوانيس توليب", "Quatre globes en forme de tulipe sur bras ornés.", "أربعة فوانيس على شكل توليب بأذرع مزخرفة.", "Sur demande"),
+"gouttes": (pics("gouttes",2), "Candélabre à bras multiples", "عمود متعدد الأذرع", "Bras à volutes pour plusieurs lanternes.", "أذرع مزخرفة لعدة فوانيس.", "Sur demande"),
+"applique": (pics("applique",2), "Applique murale", "فانوس حائطي", "Lanterne sur console murale ornée.", "فانوس على حامل حائطي مزخرف.", "Sur demande"),
+"bornes": (pics("bornes",3), "Bornes et chaînes", "أعمدة صغيرة وسلاسل", "Bornes noires à anneaux pour chaînes.", "أعمدة صغيرة سوداء بحلقات للسلاسل.", "Sur demande"),
+"socles": (pics("socles",2), "Socles et ornements", "قواعد وزخارف", "Pièces décoratives dorées et bases de poteaux.", "قطع زخرفية ذهبية وقواعد أعمدة.", "Sur demande"),
 }
-# Images de mise en situation (pas des photos d'installations réelles)
 SCENES = {"poteaux1.jpg","tulipe1.jpg","tulipe2.jpg","gouttes1.jpg","applique1.jpg","bornes1.jpg"}
 
 T = {
- "fr": dict(tag="Candélabres, lanternes et mobilier urbain", see="Voir nos modèles", size="Dimensions", order="Demander un devis", name="Nom complet", phone="Téléphone", wilaya="Wilaya", place="Lieu d'installation / travail", qty="Quantité", note="Précisions (hauteur, couleur...)", send="Envoyer la demande", thanks="Merci. Votre demande est enregistrée, nous vous appellerons.", other="العربية"),
- "ar": dict(tag="أعمدة إنارة وفوانيس وتجهيزات حضرية", see="شاهد منتجاتنا", size="المقاسات", order="اطلب عرض سعر", name="الاسم الكامل", phone="رقم الهاتف", wilaya="الولاية", place="مكان التركيب / العمل", qty="الكمية", note="تفاصيل (الارتفاع، اللون...)", send="أرسل الطلب", thanks="شكرًا. تم تسجيل طلبك وسنتصل بك.", other="Français"),
+"fr": dict(tag="Candélabres, lanternes et mobilier urbain", see="Voir nos modèles", size="Dimensions", order="Demander un devis", name="Nom complet", phone="Téléphone", wilaya="Wilaya", place="Lieu d'installation / travail", qty="Quantité", note="Précisions (hauteur, couleur...)", send="Envoyer la demande", thanks="Merci. Votre demande est enregistrée, nous vous appellerons.", other="العربية"),
+"ar": dict(tag="أعمدة إنارة وفوانيس وتجهيزات حضرية", see="شاهد منتجاتنا", size="المقاسات", order="اطلب عرض سعر", name="الاسم الكامل", phone="رقم الهاتف", wilaya="الولاية", place="مكان التركيب / العمل", qty="الكمية", note="تفاصيل (الارتفاع، اللون...)", send="أرسل الطلب", thanks="شكرًا. تم تسجيل طلبك وسنتصل بك.", other="Français"),
 }
 
 WILAYAS = "Adrar,Chlef,Laghouat,Oum El Bouaghi,Batna,Béjaïa,Biskra,Béchar,Blida,Bouira,Tamanrasset,Tébessa,Tlemcen,Tiaret,Tizi Ouzou,Alger,Djelfa,Jijel,Sétif,Saïda,Skikda,Sidi Bel Abbès,Annaba,Guelma,Constantine,Médéa,Mostaganem,M'Sila,Mascara,Ouargla,Oran,El Bayadh,Illizi,Bordj Bou Arréridj,Boumerdès,El Tarf,Tindouf,Tissemsilt,El Oued,Khenchela,Souk Ahras,Tipaza,Mila,Aïn Defla,Naâma,Aïn Témouchent,Ghardaïa,Relizane,Autre wilaya".split(",")
 
 def query(sql, args=()):
-    with closing(sqlite3.connect(ROOT / "commandes.db")) as db, db:
-        return db.execute(sql, args).fetchall()
+with closing(sqlite3.connect(ROOT / "commandes.db")) as db, db:
+return db.execute(sql, args).fetchall()
 
 query("CREATE TABLE IF NOT EXISTS orders(id INTEGER PRIMARY KEY, date, product, name, phone, wilaya, place, qty, note, status DEFAULT 'Nouveau')")
 
@@ -64,28 +61,28 @@ label{display:block;margin-bottom:10px;font-weight:700}input,select,textarea{dis
 <header><a class="brand" href="/?lang={{lang}}">{{brand}}</a><a href="?lang={{'fr' if lang=='ar' else 'ar'}}">{{t.other}}</a></header>"""
 
 def page(body, **kw):
-    lang = "ar" if request.args.get("lang") == "ar" else "fr"
-    return render_template_string(HEAD + body, lang=lang, t=T[lang], brand=NAME, i=3 if lang == "ar" else 1, **kw)
+lang = "ar" if request.args.get("lang") == "ar" else "fr"
+return render_template_string(HEAD + body, lang=lang, t=T[lang], brand=NAME, i=3 if lang == "ar" else 1, **kw)
 
 @app.get("/")
 def home():
-    return page("""<section class="hero"><h1>{{brand}}</h1><p>{{t.tag}}</p><a class="btn" href="#models">{{t.see}}</a></section>
+return page("""<section class="hero"><h1>{{brand}}</h1><p>{{t.tag}}</p><a class="btn" href="#models">{{t.see}}</a></section>
 <main id="models"><div class="grid">{% for key,p in products.items() %}
 <a class="item" href="/produit/{{key}}?lang={{lang}}"><img src="/photos/{{p[0][0]}}" alt="{{p[i]}}" style="object-fit:cover"><h2>{{p[i]}}</h2></a>{% endfor %}</div></main>""", products=PRODUCTS)
 
 @app.route("/produit/<key>", methods=["GET", "POST"])
 def product(key):
-    p = PRODUCTS.get(key) or abort(404)
-    sent = False
-    if request.method == "POST":
-        v = [request.form.get(f, "").strip()[:500] for f in ("name", "phone", "wilaya", "place", "qty", "note")]
-        if not (v[0] and v[1]):
-            abort(400)
-        query("INSERT INTO orders(date,product,name,phone,wilaya,place,qty,note) VALUES(?,?,?,?,?,?,?,?)",
-              (datetime.now().strftime("%d/%m/%Y %H:%M"), p[1], *v))
-        sent = True
-    wa = f"https://wa.me/{WHATSAPP}?text={quote('Bonjour, je suis intéressé par : ' + p[1])}" if WHATSAPP else ""
-    return page("""<main class="two"><div><img id="big" src="/photos/{{p[0][0]}}" alt="{{p[i]}}"><small id="cap">{{scene if p[0][0] in scenes else ''}}</small>
+p = PRODUCTS.get(key) or abort(404)
+sent = False
+if request.method == "POST":
+v = [request.form.get(f, "").strip()[:500] for f in ("name", "phone", "wilaya", "place", "qty", "note")]
+if not (v[0] and v[1]):
+abort(400)
+query("INSERT INTO orders(date,product,name,phone,wilaya,place,qty,note) VALUES(?,?,?,?,?,?,?,?)",
+(datetime.now().strftime("%d/%m/%Y %H:%M"), p[1], *v))
+sent = True
+wa = f"https://wa.me/{WHATSAPP}?text={quote('Bonjour, je suis intéressé par : ' + p[1])}" if WHATSAPP else ""
+return page("""<main class="two"><div><img id="big" src="/photos/{{p[0][0]}}" alt="{{p[i]}}"><small id="cap">{{scene if p[0][0] in scenes else ''}}</small>
 <div class="thumbs">{% for f in p[0] %}<button type="button" onclick="big.src='/photos/{{f}}';cap.textContent='{{scene if f in scenes else ''}}'"><img src="/photos/{{f}}" alt="{{p[i]}} {{loop.index}}"></button>{% endfor %}</div></div><div>
 <h1>{{p[i]}}</h1><p>{{p[i+2 if lang=='fr' else 4]}}</p><p><b>{{t.size}} :</b> {{p[5] if lang=='fr' or p[5]!='Sur demande' else 'حسب الطلب'}}</p>
 {% if wa %}<p><a class="btn" href="{{wa}}">WhatsApp</a></p>{% endif %}
@@ -94,17 +91,17 @@ def product(key):
 <label>{{t.wilaya}}<select name="wilaya">{% for w in wilayas %}<option {{'selected' if w=='Boumerdès'}}>{{w}}</option>{% endfor %}</select></label>
 <label>{{t.place}}<input name="place"></label><label>{{t.qty}}<input name="qty" type="number" min="1" value="1"></label>
 <label>{{t.note}}<textarea name="note"></textarea></label><button class="btn">{{t.send}}</button></form>{% endif %}</div></main>""",
-                p=p, sent=sent, scenes=SCENES, scene=('صورة توضيحية' if request.args.get('lang')=='ar' else 'Image de mise en situation'), wa=wa, wilayas=WILAYAS)
+p=p, sent=sent, scenes=SCENES, scene=('صورة توضيحية' if request.args.get('lang')=='ar' else 'Image de mise en situation'), wa=wa, wilayas=WILAYAS)
 
 @app.route("/admin", methods=["GET", "POST"])
 def admin():
-    a = request.authorization
-    if not a or a.password != PASSWORD:
-        return Response("Mot de passe requis", 401, {"WWW-Authenticate": 'Basic realm="admin"'})
-    if request.method == "POST":
-        query("UPDATE orders SET status=? WHERE id=?", (request.form["status"], request.form["id"]))
-        return redirect("/admin")
-    return page("""<main><h1>Commandes</h1><div class="scroll"><table>
+a = request.authorization
+if not a or a.password != PASSWORD:
+return Response("Mot de passe requis", 401, {"WWW-Authenticate": 'Basic realm="admin"'})
+if request.method == "POST":
+query("UPDATE orders SET status=? WHERE id=?", (request.form["status"], request.form["id"]))
+return redirect("/admin")
+return page("""<main><h1>Commandes</h1><div class="scroll"><table>
 <tr><th>Date<th>Produit<th>Nom<th>Téléphone<th>Wilaya<th>Lieu<th>Qté<th>Précisions<th>État</tr>
 {% for o in orders %}<tr>{% for c in o[1:9] %}<td>{{c}}</td>{% endfor %}<td><form method="post"><input type="hidden" name="id" value="{{o[0]}}">
 <select name="status" onchange="this.form.submit()">{% for s in ['Nouveau','En fabrication','Livré','Annulé'] %}<option {{'selected' if s==o[9]}}>{{s}}</option>{% endfor %}</select></form></td></tr>{% endfor %}
@@ -112,7 +109,8 @@ def admin():
 
 @app.get("/photos/<name>")
 def photos(name):
-    return send_from_directory(ROOT / name)
+return send_from_directory(ROOT, name)
+
 
 if __name__ == "__main__":
-    app.run()
+app.run()
